@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+  --color-cosmic-accent: #2c67ed;
+  --color-cosmic-glow: #4f83f5;
+  --color-cosmic-void: #03050a;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #03050a;
+    color: #f1f5f9;
+    font-family: var(--font-sans);
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: #03050a;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #03050a;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(44, 103, 237, 0.35);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(44, 103, 237, 0.65);
+}
+
+/* Subtle cosmic grid overlay */
+.cosmic-grid {
+  background-image:
+    linear-gradient(to right, rgba(44, 103, 237, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(44, 103, 237, 0.05) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* Blue glow utilities */
+.blue-glow-box {
+  box-shadow:
+    0 0 25px rgba(44, 103, 237, 0.25),
+    inset 0 0 18px rgba(44, 103, 237, 0.08);
+}
+
+.blue-glow-text {
+  text-shadow: 0 0 32px rgba(44, 103, 237, 0.55);
+}
