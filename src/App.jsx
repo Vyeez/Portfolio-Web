@@ -1,3 +1,4 @@
+import { MotionConfig } from 'framer-motion';
 import SpaceBackground from './components/SpaceBackground';
 import Navbar from './components/Navbar';
 import HeroSection from './components/HeroSection';
@@ -8,16 +9,18 @@ import Footer from './components/Footer';
 
 export default function App() {
   return (
-    <div className="relative min-h-screen bg-[#03050a] text-slate-100 overflow-x-hidden">
-      <SpaceBackground />
-      <Navbar />
-      <main>
-        <HeroSection />
-        <AboutSection />
-        <PortfolioSection />
-        <ContactSection />
-      </main>
-      <Footer />
-    </div>
+    <MotionConfig reducedMotion="user">
+      <div className="relative min-h-screen bg-[#03050a] text-slate-100 overflow-x-hidden">
+        <SpaceBackground />
+        <Navbar />
+        <main>
+          <HeroSection />
+          <AboutSection />
+          <PortfolioSection />
+          <ContactSection />
+        </main>
+        <Footer />
+      </div>
+    </MotionConfig>
   );
 }
