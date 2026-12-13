@@ -15,21 +15,33 @@ export default function Navbar() {
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 30);
-
-      const scrollPos = window.scrollY + window.innerHeight * 0.35;
-      for (let i = NAV_ITEMS.length - 1; i >= 0; i--) {
-        const el = document.getElementById(NAV_ITEMS[i].id);
-        if (el && el.offsetTop <= scrollPos) {
-          setActiveSection(NAV_ITEMS[i].id);
-          break;
-        }
-      }
+      const next = window.scrollY > 30;
+      setScrolled((prev) => (prev === next ? prev : next));
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActiveSection(entry.target.id);
+          }
+        }
+      },
+      { rootMargin: '-35% 0px -55% 0px', threshold: 0 }
+    );
+
+    for (const item of NAV_ITEMS) {
+      const el = document.getElementById(item.id);
+      if (el) observer.observe(el);
+    }
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      observer.disconnect();
+    };
   }, []);
 
   const scrollTo = (id) => {
@@ -49,7 +61,7 @@ export default function Navbar() {
     >
       <nav
         aria-label="Primary Navigation"
-        className={`relative flex items-center gap-1 sm:gap-2 rounded-full border px-2.5 py-2 backdrop-blur-xl transition-all duration-300 ${
+        className={`relative flex items-center gap-1 sm:gap-2 rounded-full border px-2.5 py-2 backdrop-blur-md transition-all duration-300 ${
           scrolled
             ? 'border-[#2c67ed]/60 bg-[#060b18]/85 shadow-[0_0_30px_rgba(44,103,237,0.45),0_8px_32px_rgba(0,0,0,0.65)]'
             : 'border-[#2c67ed]/45 bg-[#060b18]/70 shadow-[0_0_22px_rgba(44,103,237,0.32),0_6px_24px_rgba(0,0,0,0.5)]'

@@ -11,13 +11,14 @@ function TypewriterText({ words, typingSpeed = 85, deletingSpeed = 45, pauseTime
   useEffect(() => {
     const currentWord = words[wordIndex % words.length];
 
+    let pauseTimer;
     const timer = setTimeout(
       () => {
         if (!isDeleting) {
           const next = currentWord.slice(0, text.length + 1);
           setText(next);
           if (next === currentWord) {
-            setTimeout(() => setIsDeleting(true), pauseTime);
+            pauseTimer = setTimeout(() => setIsDeleting(true), pauseTime);
           }
         } else {
           const next = currentWord.slice(0, text.length - 1);
@@ -31,17 +32,16 @@ function TypewriterText({ words, typingSpeed = 85, deletingSpeed = 45, pauseTime
       isDeleting ? deletingSpeed : typingSpeed
     );
 
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      clearTimeout(pauseTimer);
+    };
   }, [text, isDeleting, wordIndex, words, typingSpeed, deletingSpeed, pauseTime]);
 
   return (
     <span className="inline-flex items-center font-mono text-lg sm:text-2xl md:text-3xl font-medium text-[#6ea0ff]">
       <span>{text}</span>
-      <motion.span
-        animate={{ opacity: [1, 0, 1] }}
-        transition={{ duration: 0.85, repeat: Infinity, ease: 'linear' }}
-        className="ml-1 inline-block h-6 sm:h-8 w-[3px] rounded-full bg-[#2c67ed] shadow-[0_0_12px_#2c67ed]"
-      />
+      <span className="animate-cursor-blink ml-1 inline-block h-6 sm:h-8 w-[3px] rounded-full bg-[#2c67ed] shadow-[0_0_12px_#2c67ed]" />
     </span>
   );
 }
@@ -69,7 +69,7 @@ export default function HeroSection() {
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.15, duration: 0.5 }}
-            className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#2c67ed]/40 bg-[#2c67ed]/10 px-4 py-1.5 text-xs sm:text-sm font-medium text-[#8ab4ff] backdrop-blur-md shadow-[0_0_20px_rgba(44,103,237,0.2)]"
+            className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#2c67ed]/40 bg-[#0b1633]/80 px-4 py-1.5 text-xs sm:text-sm font-medium text-[#8ab4ff] shadow-[0_0_20px_rgba(44,103,237,0.2)]"
           >
             <span className="relative flex h-2.5 w-2.5">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#2c67ed] opacity-75" />
@@ -113,7 +113,7 @@ export default function HeroSection() {
               whileHover={{ scale: 1.04, borderColor: 'rgba(44,103,237,0.8)' }}
               whileTap={{ scale: 0.97 }}
               onClick={() => scrollTo('contact')}
-              className="inline-flex items-center gap-2 rounded-full border border-slate-700/80 bg-white/[0.03] px-7 py-3.5 text-sm sm:text-base font-medium text-slate-200 backdrop-blur-md transition hover:bg-[#2c67ed]/10 hover:text-white cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-full border border-slate-700/80 bg-[#0a1020]/75 px-7 py-3.5 text-sm sm:text-base font-medium text-slate-200 transition hover:bg-[#2c67ed]/15 hover:text-white cursor-pointer"
             >
               <span>Hubungi Saya</span>
             </motion.button>
@@ -128,51 +128,41 @@ export default function HeroSection() {
           className="lg:col-span-5 flex items-center justify-center"
         >
           <div className="relative flex h-72 w-72 sm:h-88 sm:w-88 items-center justify-center">
-            {/* Outer glowing halo */}
-            <div className="absolute inset-4 rounded-full bg-[#2c67ed]/15 blur-3xl" />
+            {/* Outer glowing halo (radial gradient, no blur filter) */}
+            <div
+              className="pointer-events-none absolute -inset-4 rounded-full"
+              style={{
+                background:
+                  'radial-gradient(circle, rgba(44, 103, 237, 0.22) 0%, rgba(44, 103, 237, 0.06) 45%, transparent 70%)',
+              }}
+            />
 
             {/* Orbit Ring 1 */}
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ duration: 26, repeat: Infinity, ease: 'linear' }}
-              className="absolute inset-0 rounded-full border border-dashed border-[#2c67ed]/35"
-            >
+            <div className="animate-orbit-slow absolute inset-0 rounded-full border border-dashed border-[#2c67ed]/35">
               <span className="absolute -top-2 left-1/2 -translate-x-1/2 flex h-4 w-4 items-center justify-center rounded-full bg-[#2c67ed] shadow-[0_0_15px_#2c67ed]">
                 <span className="h-1.5 w-1.5 rounded-full bg-white" />
               </span>
-            </motion.div>
+            </div>
 
             {/* Orbit Ring 2 */}
-            <motion.div
-              animate={{ rotate: -360 }}
-              transition={{ duration: 18, repeat: Infinity, ease: 'linear' }}
-              className="absolute inset-8 rounded-full border border-[#2c67ed]/25"
-            >
+            <div className="animate-orbit-medium absolute inset-8 rounded-full border border-[#2c67ed]/25">
               <span className="absolute top-1/2 -right-2.5 -translate-y-1/2 flex h-5 w-5 items-center justify-center rounded-full bg-[#09132b] ring-1 ring-[#2c67ed] shadow-[0_0_12px_rgba(44,103,237,0.8)]">
                 <Code2 className="h-3 w-3 text-[#6ea0ff]" />
               </span>
-            </motion.div>
+            </div>
 
             {/* Orbit Ring 3 */}
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ duration: 12, repeat: Infinity, ease: 'linear' }}
-              className="absolute inset-16 rounded-full border border-indigo-400/20"
-            >
+            <div className="animate-orbit-fast absolute inset-16 rounded-full border border-indigo-400/20">
               <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 h-3 w-3 rounded-full bg-cyan-400 shadow-[0_0_12px_#22d3ee]" />
-            </motion.div>
+            </div>
 
             {/* Center Planet / Core */}
-            <motion.div
-              animate={{ y: [-6, 6, -6] }}
-              transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-              className="relative flex h-32 w-32 sm:h-36 sm:w-36 flex-col items-center justify-center rounded-full border border-[#2c67ed]/50 bg-gradient-to-br from-[#0e1b3d] via-[#060c1d] to-[#03050a] shadow-[0_0_45px_rgba(44,103,237,0.45),inset_0_0_24px_rgba(44,103,237,0.3)]"
-            >
+            <div className="animate-float-y relative flex h-32 w-32 sm:h-36 sm:w-36 flex-col items-center justify-center rounded-full border border-[#2c67ed]/50 bg-gradient-to-br from-[#0e1b3d] via-[#060c1d] to-[#03050a] shadow-[0_0_45px_rgba(44,103,237,0.45),inset_0_0_24px_rgba(44,103,237,0.3)]">
               <Terminal className="h-10 w-10 text-[#6ea0ff] drop-shadow-[0_0_10px_rgba(44,103,237,0.8)]" />
               <span className="mt-1.5 font-mono text-[11px] tracking-widest text-slate-300 uppercase">
                 DEV.OS
               </span>
-            </motion.div>
+            </div>
           </div>
         </motion.div>
       </div>
@@ -181,12 +171,9 @@ export default function HeroSection() {
       <motion.button
         onClick={() => scrollTo('about')}
         initial={{ opacity: 0 }}
-        animate={{ opacity: 1, y: [0, 8, 0] }}
-        transition={{
-          opacity: { delay: 1, duration: 0.6 },
-          y: { duration: 2, repeat: Infinity, ease: 'easeInOut' },
-        }}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1.5 text-xs text-slate-400 hover:text-[#6ea0ff] transition cursor-pointer"
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1, duration: 0.6 }}
+        className="animate-scroll-bob absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1.5 text-xs text-slate-400 hover:text-[#6ea0ff] transition cursor-pointer"
       >
         <span className="font-mono tracking-wider uppercase text-[10px]">Scroll</span>
         <ArrowDown className="h-4 w-4 text-[#2c67ed]" />

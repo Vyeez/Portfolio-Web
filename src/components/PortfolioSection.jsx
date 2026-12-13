@@ -47,7 +47,7 @@ export default function PortfolioSection() {
 
         {/* Animated Tabs */}
         <div className="mb-10 flex justify-center">
-          <div className="inline-flex flex-wrap justify-center gap-1.5 rounded-2xl border border-[#2c67ed]/30 bg-[#070b16]/85 p-1.5 backdrop-blur-xl shadow-[0_0_25px_rgba(44,103,237,0.16)]">
+          <div className="inline-flex flex-wrap justify-center gap-1.5 rounded-2xl border border-[#2c67ed]/30 bg-[#070b16]/90 p-1.5 shadow-[0_0_25px_rgba(44,103,237,0.16)]">
             {TABS.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
@@ -91,8 +91,7 @@ export default function PortfolioSection() {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: idx * 0.07 }}
-                  whileHover={{ y: -5 }}
-                  className="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-800/80 bg-[#070b16]/80 backdrop-blur-xl transition-all hover:border-[#2c67ed]/60 hover:shadow-[0_0_32px_rgba(44,103,237,0.22)]"
+                  className="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-800/80 bg-[#070b16]/90 transition-all duration-200 hover:-translate-y-1.5 hover:border-[#2c67ed]/60 hover:shadow-[0_0_32px_rgba(44,103,237,0.22)]"
                 >
                   {/* Project Preview Image Banner */}
                   <div
@@ -103,6 +102,8 @@ export default function PortfolioSection() {
                       <img
                         src={project.image}
                         alt={project.title}
+                        loading="lazy"
+                        decoding="async"
                         className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
                       />
                     )}
@@ -110,7 +111,7 @@ export default function PortfolioSection() {
 
                     <div className="relative z-10 flex h-full flex-col justify-between p-5">
                       <div className="flex items-center justify-between">
-                        <span className="rounded-full border border-white/15 bg-black/55 px-3 py-1 font-mono text-[11px] text-slate-200 backdrop-blur-md">
+                        <span className="rounded-full border border-white/15 bg-black/70 px-3 py-1 font-mono text-[11px] text-slate-200">
                           {project.category}
                         </span>
                         {project.featured && (
@@ -197,8 +198,7 @@ export default function PortfolioSection() {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: idx * 0.07 }}
-                  whileHover={{ y: -4 }}
-                  className="group relative rounded-2xl border border-slate-800/80 bg-[#070b16]/80 p-6 backdrop-blur-xl transition-all hover:border-[#2c67ed]/60 hover:shadow-[0_0_28px_rgba(44,103,237,0.22)]"
+                  className="group relative rounded-2xl border border-slate-800/80 bg-[#070b16]/90 p-6 transition-all duration-200 hover:-translate-y-1 hover:border-[#2c67ed]/60 hover:shadow-[0_0_28px_rgba(44,103,237,0.22)]"
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#2c67ed]/15 text-[#6ea0ff] ring-1 ring-[#2c67ed]/40">
@@ -247,8 +247,7 @@ export default function PortfolioSection() {
                   initial={{ opacity: 0, scale: 0.95 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ delay: idx * 0.04 }}
-                  whileHover={{ y: -3, borderColor: 'rgba(44,103,237,0.65)' }}
-                  className="rounded-2xl border border-slate-800/80 bg-[#070b16]/80 p-5 backdrop-blur-xl transition-shadow hover:shadow-[0_0_24px_rgba(44,103,237,0.2)]"
+                  className="rounded-2xl border border-slate-800/80 bg-[#070b16]/90 p-5 transition-all duration-200 hover:-translate-y-1 hover:border-[#2c67ed]/65 hover:shadow-[0_0_24px_rgba(44,103,237,0.2)]"
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">

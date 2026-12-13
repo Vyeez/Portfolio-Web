@@ -86,7 +86,7 @@ export default function ContactSection() {
             transition={{ duration: 0.6 }}
             className="lg:col-span-5 space-y-6"
           >
-            <div className="rounded-2xl border border-slate-800/80 bg-[#070b16]/80 p-6 sm:p-7 backdrop-blur-xl">
+            <div className="rounded-2xl border border-slate-800/80 bg-[#070b16]/90 p-6 sm:p-7">
               <h3 className="font-display text-xl font-bold text-white">Informasi Kontak</h3>
               <p className="mt-2 text-sm text-slate-400 leading-relaxed">
                 Saya terbuka untuk proyek freelance, magang, maupun diskusi seputar teknologi web dan pengembangan frontend.
@@ -114,13 +114,12 @@ export default function ContactSection() {
                   {SOCIAL_LINKS.map((social) => {
                     const Icon = social.icon;
                     return (
-                      <motion.a
+                      <a
                         key={social.name}
                         href={social.href}
                         target="_blank"
                         rel="noreferrer"
-                        whileHover={{ y: -3, borderColor: 'rgba(44,103,237,0.7)' }}
-                        className="flex items-center gap-3 rounded-xl border border-slate-800/90 bg-white/[0.02] p-3.5 transition-shadow hover:shadow-[0_0_20px_rgba(44,103,237,0.22)]"
+                        className="flex items-center gap-3 rounded-xl border border-slate-800/90 bg-white/[0.02] p-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#2c67ed]/70 hover:shadow-[0_0_20px_rgba(44,103,237,0.22)]"
                       >
                         <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#2c67ed]/15 text-[#7aa7ff]">
                           <Icon className="h-4 w-4" />
@@ -131,7 +130,7 @@ export default function ContactSection() {
                             {social.handle}
                           </div>
                         </div>
-                      </motion.a>
+                      </a>
                     );
                   })}
                 </div>
@@ -149,7 +148,7 @@ export default function ContactSection() {
           >
             <form
               onSubmit={handleSubmit}
-              className="rounded-2xl border border-slate-800/80 bg-[#070b16]/80 p-6 sm:p-8 backdrop-blur-xl"
+              className="rounded-2xl border border-slate-800/80 bg-[#070b16]/90 p-6 sm:p-8"
             >
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <div>

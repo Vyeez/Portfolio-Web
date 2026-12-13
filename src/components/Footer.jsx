@@ -7,7 +7,7 @@ export default function Footer() {
   };
 
   return (
-    <footer className="relative z-10 border-t border-slate-800/70 bg-[#03050a]/80 backdrop-blur-md">
+    <footer className="relative z-10 border-t border-slate-800/70 bg-[#03050a]/92">
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-8 sm:flex-row sm:px-6">
         <div className="flex items-center gap-2 text-sm text-slate-400">
           <Rocket className="h-4 w-4 text-[#2c67ed]" />

@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react';
-import { motion } from 'framer-motion';
 
 export default function SpaceBackground() {
   const canvasRef = useRef(null);
@@ -7,42 +6,47 @@ export default function SpaceBackground() {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: true });
+    if (!ctx) return;
 
-    let animationFrameId;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let animationFrameId = null;
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
 
     const mouse = { x: width / 2, y: height / 2, targetX: width / 2, targetY: height / 2 };
 
-    const handleResize = () => {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
+    // Pre-render soft blue glow sprite once to avoid extra arc+fill calls every frame
+    const glowCanvas = document.createElement('canvas');
+    glowCanvas.width = 24;
+    glowCanvas.height = 24;
+    const gCtx = glowCanvas.getContext('2d');
+    if (gCtx) {
+      const grad = gCtx.createRadialGradient(12, 12, 0, 12, 12, 12);
+      grad.addColorStop(0, 'rgba(44, 103, 237, 0.35)');
+      grad.addColorStop(1, 'rgba(44, 103, 237, 0)');
+      gCtx.fillStyle = grad;
+      gCtx.fillRect(0, 0, 24, 24);
+    }
+
+    const createStars = (w, h) => {
+      const count = Math.min(140, Math.max(45, Math.floor((w * h) / 11000)));
+      return Array.from({ length: count }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        radius: Math.random() * 1.5 + 0.35,
+        depth: Math.random() * 0.8 + 0.2,
+        alpha: Math.random() * 0.65 + 0.25,
+        twinkleSpeed: Math.random() * 0.03 + 0.01,
+        twinklePhase: Math.random() * Math.PI * 2,
+        isBlueTinted: Math.random() > 0.72,
+      }));
     };
 
-    const handleMouseMove = (e) => {
-      mouse.targetX = e.clientX;
-      mouse.targetY = e.clientY;
-    };
-
-    window.addEventListener('resize', handleResize);
-    window.addEventListener('mousemove', handleMouseMove);
-
-    // Create multi-layered stars
-    const STAR_COUNT = Math.min(220, Math.floor((width * height) / 7500));
-    const stars = Array.from({ length: STAR_COUNT }, () => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      radius: Math.random() * 1.6 + 0.3,
-      depth: Math.random() * 0.8 + 0.2,
-      alpha: Math.random() * 0.7 + 0.2,
-      twinkleSpeed: Math.random() * 0.02 + 0.005,
-      twinklePhase: Math.random() * Math.PI * 2,
-      isBlueTinted: Math.random() > 0.72,
-    }));
-
-    // Shooting stars
+    let stars = createStars(width, height);
     const meteors = [];
+
     const spawnMeteor = () => {
       const startX = Math.random() * width * 0.8 + width * 0.1;
       const startY = Math.random() * height * 0.35;
@@ -50,25 +54,73 @@ export default function SpaceBackground() {
         x: startX,
         y: startY,
         len: Math.random() * 90 + 70,
-        speed: Math.random() * 7 + 8,
+        speed: Math.random() * 6 + 7,
         angle: Math.PI / 4 + (Math.random() - 0.5) * 0.18,
         alpha: 1,
       });
     };
 
+    let resizeTimer;
+    const handleResize = () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+        stars = createStars(width, height);
+      }, 150);
+    };
+
+    const handleMouseMove = (e) => {
+      mouse.targetX = e.clientX;
+      mouse.targetY = e.clientY;
+    };
+
+    window.addEventListener('resize', handleResize, { passive: true });
+    window.addEventListener('mousemove', handleMouseMove, { passive: true });
+
     let lastMeteorTime = performance.now();
+    let lastFrameTime = 0;
+    let isPaused = document.hidden;
+
+    const drawStatic = () => {
+      ctx.clearRect(0, 0, width, height);
+      for (const star of stars) {
+        ctx.globalAlpha = star.alpha;
+        ctx.fillStyle = star.isBlueTinted ? '#6ea0ff' : '#f1f5f9';
+        const size = star.radius * 2;
+        ctx.fillRect(star.x, star.y, size, size);
+      }
+      ctx.globalAlpha = 1;
+    };
+
+    if (prefersReducedMotion) {
+      drawStatic();
+      return () => {
+        window.removeEventListener('resize', handleResize);
+        window.removeEventListener('mousemove', handleMouseMove);
+      };
+    }
 
     const render = (time) => {
+      if (isPaused) return;
+      animationFrameId = requestAnimationFrame(render);
+
+      // Cap at ~30fps when no meteor is active, ~60fps when meteors are flying
+      const minInterval = meteors.length > 0 ? 16 : 33;
+      if (time - lastFrameTime < minInterval) return;
+      lastFrameTime = time;
+
       ctx.clearRect(0, 0, width, height);
 
       // Smooth mouse interpolation
-      mouse.x += (mouse.targetX - mouse.x) * 0.04;
-      mouse.y += (mouse.targetY - mouse.y) * 0.04;
+      mouse.x += (mouse.targetX - mouse.x) * 0.06;
+      mouse.y += (mouse.targetY - mouse.y) * 0.06;
       const offsetX = (mouse.x - width / 2) * 0.018;
       const offsetY = (mouse.y - height / 2) * 0.018;
 
-      // Draw stars
-      for (const star of stars) {
+      // Draw stars (no per-star string allocation)
+      for (let i = 0; i < stars.length; i++) {
+        const star = stars[i];
         star.twinklePhase += star.twinkleSpeed;
         const twinkle = 0.55 + 0.45 * Math.sin(star.twinklePhase);
         const currentAlpha = star.alpha * twinkle;
@@ -76,20 +128,31 @@ export default function SpaceBackground() {
         const drawX = (star.x - offsetX * star.depth + width) % width;
         const drawY = (star.y - offsetY * star.depth + height) % height;
 
-        ctx.beginPath();
-        ctx.arc(drawX, drawY, star.radius, 0, Math.PI * 2);
-        ctx.fillStyle = star.isBlueTinted
-          ? `rgba(110, 160, 255, ${currentAlpha})`
-          : `rgba(241, 245, 249, ${currentAlpha})`;
-        ctx.fill();
+        ctx.globalAlpha = currentAlpha;
+        ctx.fillStyle = star.isBlueTinted ? '#6ea0ff' : '#f1f5f9';
 
-        if (star.radius > 1.45) {
+        if (star.radius <= 1.2) {
+          const d = star.radius * 2;
+          ctx.fillRect(drawX - star.radius, drawY - star.radius, d, d);
+        } else {
           ctx.beginPath();
-          ctx.arc(drawX, drawY, star.radius * 2.5, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(44, 103, 237, ${currentAlpha * 0.16})`;
+          ctx.arc(drawX, drawY, star.radius, 0, Math.PI * 2);
           ctx.fill();
+
+          if (star.radius > 1.45) {
+            ctx.globalAlpha = currentAlpha * 0.55;
+            const glowSize = star.radius * 5;
+            ctx.drawImage(
+              glowCanvas,
+              drawX - glowSize / 2,
+              drawY - glowSize / 2,
+              glowSize,
+              glowSize
+            );
+          }
         }
       }
+      ctx.globalAlpha = 1;
 
       // Spawn meteor periodically
       if (time - lastMeteorTime > 3800 + Math.random() * 3500) {
@@ -100,11 +163,9 @@ export default function SpaceBackground() {
       // Draw & update meteors
       for (let i = meteors.length - 1; i >= 0; i--) {
         const m = meteors[i];
-        const dx = Math.cos(m.angle) * m.speed;
-        const dy = Math.sin(m.angle) * m.speed;
-        m.x += dx;
-        m.y += dy;
-        m.alpha -= 0.015;
+        m.x += Math.cos(m.angle) * m.speed;
+        m.y += Math.sin(m.angle) * m.speed;
+        m.alpha -= 0.018;
 
         if (m.alpha <= 0) {
           meteors.splice(i, 1);
@@ -127,20 +188,31 @@ export default function SpaceBackground() {
         ctx.lineCap = 'round';
         ctx.stroke();
 
-        // Meteor head glow
         ctx.beginPath();
         ctx.arc(m.x, m.y, 2.2, 0, Math.PI * 2);
         ctx.fillStyle = `rgba(255, 255, 255, ${m.alpha})`;
         ctx.fill();
       }
-
-      animationFrameId = requestAnimationFrame(render);
     };
 
+    const handleVisibilityChange = () => {
+      isPaused = document.hidden;
+      if (!isPaused) {
+        lastMeteorTime = performance.now();
+        lastFrameTime = 0;
+        animationFrameId = requestAnimationFrame(render);
+      } else if (animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
     animationFrameId = requestAnimationFrame(render);
 
     return () => {
-      cancelAnimationFrame(animationFrameId);
+      if (animationFrameId) cancelAnimationFrame(animationFrameId);
+      clearTimeout(resizeTimer);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('mousemove', handleMouseMove);
     };
@@ -151,34 +223,27 @@ export default function SpaceBackground() {
       {/* Subtle grid */}
       <div className="cosmic-grid absolute inset-0 opacity-45" />
 
-      {/* Animated nebula glow orbs */}
-      <motion.div
-        animate={{
-          scale: [1, 1.15, 1],
-          opacity: [0.22, 0.34, 0.22],
-          x: [0, 30, 0],
-          y: [0, -20, 0],
+      {/* Nebula glow orbs using radial-gradient (no heavy filter: blur) */}
+      <div
+        className="animate-nebula-1 absolute -top-48 left-1/4 h-[680px] w-[680px] rounded-full"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(44, 103, 237, 0.24) 0%, rgba(44, 103, 237, 0.08) 42%, transparent 70%)',
         }}
-        transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute -top-40 left-1/4 h-[520px] w-[520px] rounded-full bg-[#2c67ed]/25 blur-[140px]"
       />
-      <motion.div
-        animate={{
-          scale: [1, 1.2, 1],
-          opacity: [0.15, 0.28, 0.15],
-          x: [0, -40, 0],
-          y: [0, 30, 0],
+      <div
+        className="animate-nebula-2 absolute top-1/2 -right-44 h-[640px] w-[640px] rounded-full"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(79, 70, 229, 0.2) 0%, rgba(79, 70, 229, 0.06) 44%, transparent 70%)',
         }}
-        transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut', delay: 2 }}
-        className="absolute top-1/2 -right-32 h-[480px] w-[480px] rounded-full bg-indigo-600/20 blur-[150px]"
       />
-      <motion.div
-        animate={{
-          scale: [1, 1.1, 1],
-          opacity: [0.14, 0.24, 0.14],
+      <div
+        className="animate-nebula-3 absolute -bottom-48 left-1/3 h-[600px] w-[600px] rounded-full"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(44, 103, 237, 0.18) 0%, rgba(44, 103, 237, 0.05) 42%, transparent 70%)',
         }}
-        transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut', delay: 4 }}
-        className="absolute -bottom-40 left-1/3 h-[440px] w-[440px] rounded-full bg-[#2c67ed]/20 blur-[140px]"
       />
 
       {/* Interactive starfield & meteors */}
